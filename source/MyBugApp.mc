@@ -146,7 +146,9 @@ class MyBugApp extends App.AppBase {
   return [new MyBugView()];
  }
         
- function onBackgroundData(data) {
+ function onBackgroundData(payload) {
+  if(!(payload instanceof L.Array)||payload.size()!=4){return;}
+  var data=payload as L.Array;
 //System.println("data: "+Stunde+":"+Minute+"=> "+ data);
   if(Ast.getValue("ModelCheck")==true&&Ast.getValue("ForeDay")==true){
    if(data[0]!=null){

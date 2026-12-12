@@ -91,7 +91,7 @@ class MyBugView extends Ui.WatchFace {
  }
  
  //Koordinatenberechnung
- function Koord(){
+ static function Koord(){
   Wi=Wi-90;//Null bei Garmin ist bei 3 Uhr
   if(Wi<0){Wi=Wi+360;}//< 0 abfangen
   Wi=Wi*(-1)+360;//Umkehren
@@ -145,7 +145,7 @@ class MyBugView extends Ui.WatchFace {
  function initialize(){WatchFace.initialize();}
 
  // Load your resources here
- function onLayout(dc as Dc) as Void{
+ function onLayout(dc as Gc.Dc) as Void{
   langi=Ui.loadResource(Rez.Strings.langi);	
   Ast.setValue("langi",langi);
   getLastPos();
@@ -171,7 +171,7 @@ class MyBugView extends Ui.WatchFace {
  function onShow() as Void {}
 
  // Update the view
- function onUpdate(dc as Dc) as Void { 
+ function onUpdate(dc as Gc.Dc) as Void {
 //Ast.clearValues();
  //Geräteeinstellungen und Aktivität ansprechen
  var DevStat=Sys.getDeviceSettings();
@@ -440,7 +440,7 @@ class MyBugView extends Ui.WatchFace {
     dc.setColor(MyTimeBg,MyTimeBg);
     dc.drawLine(r,r,X,Y);
     dc.setPenWidth(3); 
-    dc.setColor(MyTimeFg,dc.COLOR_TRANSPARENT);
+    dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
     dc.drawLine(r,r,X,Y); 
     //Minutenzeiger
     dis=r/10*2.6; 
@@ -450,7 +450,7 @@ class MyBugView extends Ui.WatchFace {
     dc.setColor(MyTimeBg,MyTimeBg);
     dc.drawLine(r,r,X,Y);
     dc.setPenWidth(3); 
-    dc.setColor(MyTimeFg,dc.COLOR_TRANSPARENT);
+    dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
     dc.drawLine(r,r,X,Y); 
     var anaX,anaY;
     dc.setPenWidth(2);
@@ -523,19 +523,19 @@ class MyBugView extends Ui.WatchFace {
     dc.setAntiAlias(true);
     dc.setColor(MyTimeBg,Gc.COLOR_TRANSPARENT);
     dc.setPenWidth(9);
-    dc.drawArc(r,r,r-3,1,110,70);//Dekolinie überzeichnen
+    dc.drawArc(r,r,r-3,Gc.ARC_CLOCKWISE,110,70);//Dekolinie überzeichnen
     dc.setColor(mainCol,Gc.COLOR_TRANSPARENT);
     var moveBarL=AktiMonInfo.moveBarLevel;
     dis=r-3;
     dc.setPenWidth(1);
     Wi=339;
     Koord();
-    dc.drawArc(X,Y,3,0,111,291);
+    dc.drawArc(X,Y,3,Gc.ARC_COUNTER_CLOCKWISE,111,291);
     Wi=357;
     Koord();
-    dc.drawArc(X,Y,3,1,93,273);
-    dc.drawArc(r,r,r-6,1,111,93);
-    dc.drawArc(r,r,r,1,111,93);
+    dc.drawArc(X,Y,3,Gc.ARC_CLOCKWISE,93,273);
+    dc.drawArc(r,r,r-6,Gc.ARC_CLOCKWISE,111,93);
+    dc.drawArc(r,r,r,Gc.ARC_CLOCKWISE,111,93);
     for(var c=3;c<=21;c=c+6){
      Wi=c;
      Koord();
@@ -543,11 +543,11 @@ class MyBugView extends Ui.WatchFace {
     }  
     if(moveBarL>0){
      dc.setPenWidth(2);
-     dc.drawArc(r,r,r-1,1,111,93);
+     dc.drawArc(r,r,r-1,Gc.ARC_CLOCKWISE,111,93);
      dc.setPenWidth(4);
-     dc.drawArc(r,r,r-3,1,111,93);
+     dc.drawArc(r,r,r-3,Gc.ARC_CLOCKWISE,111,93);
      dc.setPenWidth(2);
-     dc.drawArc(r,r,r-5,1,111,93);
+     dc.drawArc(r,r,r-5,Gc.ARC_CLOCKWISE,111,93);
      dc.setPenWidth(1);
      Wi=339;
      Koord();
@@ -588,7 +588,7 @@ class MyBugView extends Ui.WatchFace {
     dc.fillRectangle(Ui.loadResource(Rez.Strings[aP[0]]).toNumber()-(r/2),Ui.loadResource(Rez.Strings[aP[1]]).toNumber()-8,r,18);
     dc.setColor(0xff0000,Gc.COLOR_TRANSPARENT);
     dc.drawText(Ui.loadResource(Rez.Strings[aP[0]]).toNumber(),Ui.loadResource(Rez.Strings[aP[1]]).toNumber(),FT_MyBug,"PSSST...!",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-    dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT); 
+    dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
    }
    //Sekundenpunkt
    if(schnarch==false){
@@ -599,7 +599,7 @@ class MyBugView extends Ui.WatchFace {
    }
    if(Ast.getValue("ModelCheck")==true){
     dc.setColor(Gc.COLOR_RED,Gc.COLOR_WHITE);
-    dc.drawText(r,r,10,"CHANGE TO V2!!",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+    dc.drawText(r,r,Gc.FONT_SYSTEM_TINY,"CHANGE TO V2!!",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
    }
   }
  }

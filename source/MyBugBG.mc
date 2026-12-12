@@ -62,7 +62,7 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
   }
  }
     
- function responseCallback1(responseCode,data) { 
+ function responseCallback1(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
   var url2="https://api.jawg.io/elevations?locations="+lat+","+lon+"&access-token="+appid2;
   var param2={};
   var opt2={};
@@ -73,21 +73,22 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
   Code1=responseCode;
  }
  
- function responseCallback2(responseCode,data){ 
+ function responseCallback2(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
   Code2=responseCode;
   res2=data;
   data=null;
   Background.exit([res1,Code1,res2,Code2]);
  }
  
- function responseCallback3(responseCode,data) { 
+ function responseCallback3(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
+  if(!(data instanceof Lang.Dictionary)){Bg.exit([null,0,null,null]);return;}
  //Kein call2,bewusst nicht
   Code1=responseCode;
   //Minutenvorhersage
   var arrMinutely=new[61];
   var precMax=0.0;
   if(data.get("minutely")!=null){
-   var minutely=data.get("minutely"); 
+   var minutely=data.get("minutely") as Lang.Array;
    for(var i=0;i<minutely.size();++i){
     var minut=minutely[i];
     if(minut!=null){
