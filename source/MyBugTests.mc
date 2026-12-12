@@ -24,10 +24,14 @@ function clockHands(logger) {
 function renderSleepCycle(logger) {
  var face = Toybox.Application.getApp().getInitialView()[0] as MyBugView;
  var width = Toybox.System.getDeviceSettings().screenWidth;
- var surface = new Toybox.Graphics.BufferedBitmap({
-  :width => width, :height => width,
-  :palette => [Toybox.Graphics.COLOR_BLACK, Toybox.Graphics.COLOR_WHITE]
- });
+ var options = { :width => width, :height => width };
+ var surface;
+ if (Toybox.Graphics has :createBufferedBitmap) {
+  var ref = Toybox.Graphics.createBufferedBitmap(options);
+  surface = ref.get() as Toybox.Graphics.BufferedBitmap;
+ } else {
+  surface = new Toybox.Graphics.BufferedBitmap(options);
+ }
  var dc = surface.getDc();
  face.onLayout(dc);
  face.onUpdate(dc);
