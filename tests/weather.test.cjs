@@ -341,3 +341,23 @@ test('an optional request cannot clear a pending daily refresh after a denial', 
   assert.equal(w.storage.ForeDay,true);
   assert.equal(request(w,'daily'),'responseCallback1');
 });
+
+test('a late rejection for a replaced key cannot block the new key', () => {
+  for (const kind of ['optional','daily']) {
+    const w=weather();
+    const callback=request(w,kind);
+    w.settings.appid1='replacement';
+    w.onSettingsChanged();
+    respond(w,callback,401,null);
+    assert.equal(w.storage.oneCallRetry,undefined);
+    assert.equal(request(w,kind),'responseCallback3');
+  }
+});
+
+test('a paused daily forecast never promises a refresh in minutes', () => {
+  const w=weather();
+  respond(w,request(w,'daily'),401,null);
+  w.onUpdate(w.dc);
+  assert.ok(w.text.includes('Forecast paused'));
+  assert.ok(!w.text.some(s=>s.includes('in about')));
+});

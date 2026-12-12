@@ -22,7 +22,7 @@ function clockHands(logger) {
 
 (:test)
 function renderSleepCycle(logger) {
- var face = Toybox.Application.getApp().getInitialView()[0];
+ var face = Toybox.Application.getApp().getInitialView()[0] as MyBugView;
  var width = Toybox.System.getDeviceSettings().screenWidth;
  var surface = new Toybox.Graphics.BufferedBitmap({
   :width => width, :height => width,

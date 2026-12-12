@@ -73,7 +73,11 @@ class MyBugApp extends App.AppBase {
   Ast.setValue("ModelCheck",ModelCheck);
 
   appid1=textSetting("appid1");
-  if(!appid1.equals(Ast.getValue("appid1"))){Ast.deleteValue("oneCallRetry");}
+  if(!appid1.equals(Ast.getValue("appid1"))){
+   var generation=Ast.getValue("weatherKeyGeneration");
+   Ast.setValue("weatherKeyGeneration",generation instanceof L.Number ? generation+1 : 1);
+   Ast.deleteValue("oneCallRetry");
+  }
   Ast.setValue("appid1",appid1);
 
   appid2=textSetting("appid2");
@@ -248,9 +252,10 @@ class MyBugApp extends App.AppBase {
   var data=payload as L.Array;
   if(data.size()!=4||data[1]==null){return;}
   var weather=data[0];
-  if(weather instanceof L.Array&&weather.size()==4){
+  if(weather instanceof L.Array&&(weather.size()==4||weather.size()==5)){
    // Avoid spending every other background wakeup on a denied legacy endpoint.
    if(data[1]==401||data[1]==403||data[1]==404||data[1]==410){
+    if(weather.size()!=5||weather[4]!=Ast.getValue("weatherKeyGeneration")){return;}
     Ast.setValue("oneCallRetry",T.now().value()+86400);
     if(weather[3] instanceof L.Array){Ast.setValue("ForeDay",false);}
     Ast.setValue("owmCount",0);

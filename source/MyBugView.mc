@@ -387,8 +387,11 @@ class MyBugView extends Ui.WatchFace {
       }else{
        futureStat=futureStat+1;
       }
+     }else if(!oneCallAvailable()||appid1.length()==0){
+      var paused="de".equals(Ast.getValue("langi")) ? "Prognose pausiert" : "Forecast paused";
+      dc.drawText(r,ForeOben,FT_MyBug,paused,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
      }else{
-      if(Ast.getValue("langi").equals("de")){   
+      if(Ast.getValue("langi").equals("de")){
 	   dc.drawText(r,ForeOben,FT_MyBug,"Tagesprognose",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
 	   var tillUpdate=70-Minute.toNumber();
 	   if(tillUpdate>=60){tillUpdate=tillUpdate-60;}

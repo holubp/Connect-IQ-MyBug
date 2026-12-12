@@ -32,6 +32,7 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
  var tempUnits=Ast.getValue("tempUnits");
  var langi=Ast.getValue("langi");
  var future=Ast.getValue("future");
+ var keyGeneration=null;
  var dailyRequest=false;
  var wantAlerts=false;
  var wantMinutes=false;
@@ -61,6 +62,7 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
    params["lang"]=langi;
    Comm.makeWebRequest("https://api.openweathermap.org/data/2.5/weather",params,{},method(:responseCallback1));
   }else{
+   keyGeneration=Ast.getValue("weatherKeyGeneration");
    var exclude="current,daily,hourly";
    if(dailyRequest){
     exclude="current,minutely,hourly,alerts";
@@ -155,6 +157,10 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
   }
   Code1=responseCode;
   res1=[minutes,maximum,alerts,days];
+  // Only denials carry the request generation. Never transfer the API key.
+  if(responseCode==401||responseCode==403||responseCode==404||responseCode==410){
+   res1.add(keyGeneration);
+  }
   finishRequest(null,null);
  }
 }
