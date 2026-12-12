@@ -160,7 +160,7 @@ class MyBugView extends Ui.WatchFace {
   Ast.setValue("langi",langi);
   getLastPos();
   getScreen();
-  setLayout(Rez.Layouts.WatchFace(dc));
+  // onUpdate draws the whole face. The template TimeLabel is unused.
   FT_MyBug=Ui.loadResource(Rez.Fonts.FT_MyBug);
   FT_MyBug_BT_AL=Ui.loadResource(Rez.Fonts.FT_MyBug_BT_AL);
   FT_MyBug_Time=Ui.loadResource(Rez.Fonts.FT_MyBug_Time);

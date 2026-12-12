@@ -74,11 +74,12 @@ class MyBugApp extends App.AppBase {
 
   appid1=textSetting("appid1");
   if(!appid1.equals(Ast.getValue("appid1"))){
+   // Publish the replacement key before advancing its generation.
+   Ast.setValue("appid1",appid1);
    var generation=Ast.getValue("weatherKeyGeneration");
    Ast.setValue("weatherKeyGeneration",generation instanceof L.Number ? generation+1 : 1);
    Ast.deleteValue("oneCallRetry");
   }
-  Ast.setValue("appid1",appid1);
 
   appid2=textSetting("appid2");
   Ast.setValue("appid2",appid2);

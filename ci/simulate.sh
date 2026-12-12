@@ -15,6 +15,7 @@ for attempt in {1..60}; do
   if (( attempt == 60 )); then echo "Simulator did not start" >&2; exit 1; fi
   sleep 0.5
 done
+failed=0
 for device in fenix7s fenix7 fenix7x fenix7xpro; do
   log="$RUNNER_TEMP/$device.log"
   echo "Testing $device"
@@ -25,7 +26,7 @@ for device in fenix7s fenix7 fenix7x fenix7xpro; do
   if (( status >= 124 )) || grep -q '^FAILED ' "$log" ||
      ! grep -Eq '^PASSED \(passed=([3-9]|[1-9][0-9]+), failed=0, errors=0\)[[:space:]]*$' "$log"; then
     echo "Missing or unsuccessful simulator results for $device (exit $status)" >&2
-    exit 1
+    failed=1
   fi
 done
 
@@ -45,3 +46,4 @@ if [[ "$status" != 124 ]] || grep -Eiq 'error:|exception|failed to|stack trace|o
   echo "The sideload build failed to stay running for the smoke test (exit $status)" >&2
   exit 1
 fi
+exit "$failed"

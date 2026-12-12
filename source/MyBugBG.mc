@@ -63,6 +63,11 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
    Comm.makeWebRequest("https://api.openweathermap.org/data/2.5/weather",params,{},method(:responseCallback1));
   }else{
    keyGeneration=Ast.getValue("weatherKeyGeneration");
+   // The app may have replaced the key since this delegate started.
+   if(!params["appid"].equals(Ast.getValue("appid1"))){
+    Bg.exit(null);
+    return;
+   }
    var exclude="current,daily,hourly";
    if(dailyRequest){
     exclude="current,minutely,hourly,alerts";

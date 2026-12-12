@@ -361,3 +361,23 @@ test('a paused daily forecast never promises a refresh in minutes', () => {
   assert.ok(w.text.includes('Forecast paused'));
   assert.ok(!w.text.some(s=>s.includes('in about')));
 });
+
+test('a replaced key cannot be paired with the newer generation before dispatch', () => {
+  const w=weather();
+  w.storage.owmCount=w.owmCount=1;
+  const get=w.Ast.getValue;
+  let changed=false;
+  w.Ast.getValue=k=>{
+    if (k==='weatherKeyGeneration'&&!changed) {
+      changed=true;
+      w.settings.appid1='replacement';
+      w.onSettingsChanged();
+    }
+    return get(k);
+  };
+  w.onTemporalEvent();
+  assert.equal(changed,true);
+  assert.equal(w.requests.length,0);
+  assert.deepEqual(w.exits,[null]);
+  assert.equal(request(w,'optional'),'responseCallback3');
+});
