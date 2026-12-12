@@ -85,6 +85,6 @@ jobs:
         run: |
           file="MyBug-${RELEASE_TAG#v}.iq"
           sha256sum -c "$file.sha256"
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/tags%2F$RELEASE_TAG" --jq .sha)" = "$GITHUB_SHA"
           gh release create "$RELEASE_TAG" "$file" "$file.sha256" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "MyBug ${RELEASE_TAG#v}" --generate-notes
