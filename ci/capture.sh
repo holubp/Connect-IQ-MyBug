@@ -18,7 +18,7 @@ done
 for scene in Default Examples; do
   log="$RUNNER_TEMP/$scene.log"
   count=34
-  if [[ "$scene" == Examples ]]; then count=140; fi
+  if [[ "$scene" == Examples ]]; then count=148; fi
   timeout --kill-after=3s 100s monkeydo "bin/$scene.prg" fenix7xpro > "$log" 2>&1 &
   launcher=$!
   for (( i=0; i<count; i++ )); do
@@ -32,5 +32,5 @@ for scene in Default Examples; do
   wait "$launcher" || true
   cat "$log"
   if grep -Eq 'Error: |Encountered an app crash' "$log"; then exit 1; fi
-  if [[ "$scene" == Examples ]]; then grep -q 'Example update 50' "$log"; fi
+  if [[ "$scene" == Examples ]]; then grep -q 'Example update 63' "$log"; fi
 done

@@ -11,5 +11,8 @@ curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --max-time 180 \
 echo "$digest  $archive" | sha256sum --check
 root="$HOME/.Garmin/ConnectIQ"
 mkdir -p "$root/Fonts"
-tar -xzf "$archive" --no-same-owner --strip-components=3 -C "$root" --wildcards 'root/.Garmin/ConnectIQ/Fonts/FNT_FENIX6X_CDPG_*.cft'
-test -s "$root/Fonts/FNT_FENIX6X_CDPG_ROBOTO_13B.cft"
+tar -xzf "$archive" --no-same-owner --strip-components=3 -C "$root" --wildcards 'root/.Garmin/ConnectIQ/Fonts/FNT_FENIX6X_*.cft'
+jq -r '.fonts[] | select(.fontSet=="ww") | .fonts[].filename | select(startswith("FNT_FENIX6X_"))' \
+  "$root/Devices/fenix7xpro/simulator.json" | while read -r font; do
+    test -s "$root/Fonts/$font.cft"
+  done
