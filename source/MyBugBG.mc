@@ -64,7 +64,7 @@ class MyServiceDelegate extends Sys.ServiceDelegate {
   }else{
    keyGeneration=Ast.getValue("weatherKeyGeneration");
    // The app may have replaced the key since this delegate started.
-   if(!params["appid"].equals(Ast.getValue("appid1"))){
+   if(!(params["appid"] as Lang.String).equals(Ast.getValue("appid1"))){
     Bg.exit(null);
     return;
    }
