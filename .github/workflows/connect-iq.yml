@@ -21,6 +21,7 @@ jobs:
           monkeyc -f monkey.jungle -d fenix7xpro -o bin/Default.prg -y "$RUNNER_TEMP/key.der"
           python3 ci/guide.py
           monkeyc -f monkey.jungle -d fenix7xpro -o bin/Examples.prg -y "$RUNNER_TEMP/key.der"
+      - run: bash ci/guide-fonts.sh
       - name: Photograph the simulator display
         run: |
           sudo apt-get update -qq

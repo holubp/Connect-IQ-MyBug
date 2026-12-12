@@ -53,12 +53,13 @@ insert("var dndSys=DevStat.doNotDisturb;", """
  }
  if (guideFrame>=21) {ani=1;}
  if (guideFrame>=23) {ani=0; DesignTyp=1; dndSys=true; dnd=false;}
- if (guideFrame>=25) {dndSys=false; ani=6; appid1="";}
+ if (guideFrame>=25) {dndSys=false; ani=6;}
+ if (guideFrame==25) {appid1="";}
  if (guideFrame==27) {
   appid1="offline-example";
   for(var f=0;f<=4;f++){
    var k="WebForeD"+f;
-   Ast.setValue(k+"pop",0.15+f*0.1);
+   Ast.setValue(k+"pop",0.2+f*0.1);
    Ast.setValue(k+"T",8+f);
    Ast.setValue(k+"T1",18+f);
    Ast.setValue(k+"I","02d");
@@ -86,17 +87,23 @@ insert("var dndSys=DevStat.doNotDisturb;", """
  if (guideFrame>=36) {Ast.setValue("WebWeatherTR",T.now().value()-8300);}
  if (guideFrame>=38) {ani=5;}
  if (guideFrame>=40) {ani=8;}
- if (guideFrame>=43) {dndSys=true; dnd=true;}
+ if (guideFrame>=42) {ani=4; schnarch=true;}
+ if (guideFrame>=44) {schnarch=false; dndSys=true; dnd=true;}
+ if (guideFrame>=46) {dndList=2;}
+ if (guideFrame>=48) {dndSys=false; ani=0; DesignTyp=0; ViewStat=3;}
+ if (guideFrame>=50) {ani=7+((guideFrame-50)/2)%7;}
 """)
 insert("var restBPM=ProfInfo.restingHeartRate;", """
  AnzAlarm=1; BattStat=76; TelConn=true; AnzNach=3;
  Schritte=7680; Dist=542000; Kalo=1824;
  Cm=178.0; Kg=72000.0; Gender=1; Birth=1987; restBPM=54;
  if (guideFrame>=34) {TelConn=false; AnzAlarm=0; AnzNach=0; BattStat=17;}
+ if (guideFrame>=48) {Schritte=12345;}
 """)
 insert("var hr=getHeartRate(dc);", """
  schritteGoal=10000;
  etaPlus=8; etaMinus=5; etaPlusGoal=12; hr="78";
+ if (guideFrame>=42 && guideFrame<44) {hr="";}
 """)
 insert("var moveBarL=AktiMonInfo.moveBarLevel;", "    moveBarL=3;")
 src.write_text(code)
