@@ -33,10 +33,21 @@ python3 ci/ciq.py --verify "$work/unpacked"
 
 if [[ "$mode" == release ]]; then
   mkdir dist
+  version=${tag#v}
   mv bin/MyBug.iq "dist/MyBug-$version.iq"
   (cd dist && sha256sum "MyBug-$version.iq" > "MyBug-$version.iq.sha256")
 else
-  for device in fenix7s fenix7 fenix7x; do
+  # The watch receives a normal developer build, never a unit-test executable.
+  # Keep the companion map from this exact compiler invocation.
+  name="MB${GITHUB_SHA:0:6}"
+  name=${name^^}
+  [[ "$name" =~ ^MB[0-9A-F]{6}$ ]]
+  monkeyc -f monkey.jungle -d fenix7xpro -o "bin/$name.prg" -y "$work/key.der"
+  python3 ci/ciq.py --symbols "bin/$name.prg.debug.xml"
+  mkdir sideload
+  cp "bin/$name.prg" "bin/$name.prg.debug.xml" sideload/
+  (cd sideload && sha256sum "$name.prg" "$name.prg.debug.xml" > SHA256SUMS)
+  for device in fenix7s fenix7 fenix7x fenix7xpro; do
     monkeyc -f monkey.jungle -d "$device" -t -o "bin/$device.prg" -y "$work/key.der"
   done
 fi

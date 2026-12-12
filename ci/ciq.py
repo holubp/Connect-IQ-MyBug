@@ -20,9 +20,9 @@ def application(root):
 def prepare(root, tag):
     app = application(root)
     old = app.attrib["version"]
-    if tag and not re.fullmatch(rf"v{VERSION}\.{VERSION}\.{VERSION}", tag):
-        raise ValueError("Release tag must be vMAJOR.MINOR.PATCH")
-    version = tag[1:] if tag else old
+    if tag and not re.fullmatch(rf"v{VERSION}\.{VERSION}\.{VERSION}(-rc\.[1-9][0-9]*)?", tag):
+        raise ValueError("Release tag must be vMAJOR.MINOR.PATCH with an optional -rc.N suffix")
+    version = tag[1:].split('-')[0] if tag else old
     edits = [(root / "manifest.xml", f'version="{old}"', f'version="{version}"')]
     folders = ["resources"] + ["resources-" + lang.text for lang in app.findall(".//{*}language")]
     for folder in folders:
@@ -35,6 +35,17 @@ def prepare(root, tag):
         if tag:
             path.write_bytes(data.replace(before.encode(), after.encode()))
     return version
+
+
+def verify_symbols(path):
+    """Require usable source maps for foreground and background code."""
+    required = {('MyBugView.mc', 'onUpdate'), ('MyBugApp.mc', 'onBackgroundData'),
+                ('MyBugBG.mc', 'onTemporalEvent')}
+    for row in ET.parse(path).findall('./pcToLineNum/entry'):
+        if int(row.get('pc', '0')) > 0 and int(row.get('lineNum', '0')) > 0:
+            required.discard((Path(row.get('filename', '')).name, row.get('symbol')))
+    if required:
+        raise ValueError(f"Missing crash symbols in {path} for {sorted(required)}")
 
 
 def verify(root, unpacked):
@@ -54,7 +65,10 @@ def verify(root, unpacked):
         expected.update(part["number"] for part in parts)
     if {p.get("partNumber") for p in products} != expected or len(products) != len(expected):
         raise ValueError("Export does not match all manifest devices and hardware variants")
+    if "006-B4376-00" not in expected:
+        raise ValueError("Missing fēnix 7X Pro target")
     for product in products:
+        verify_symbols(unpacked / product.attrib["partNumber"] / "debug.xml")
         for field in ("filename", "settings"):
             path = unpacked / product.attrib[field]
             if not path.is_file() or not path.stat().st_size:
@@ -66,8 +80,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", default="")
     parser.add_argument("--verify", type=Path)
+    parser.add_argument("--symbols", type=Path)
     args = parser.parse_args()
-    if args.verify:
+    if args.symbols:
+        verify_symbols(args.symbols)
+    elif args.verify:
         verify(Path.cwd(), args.verify)
     else:
         print(prepare(Path.cwd(), args.tag))

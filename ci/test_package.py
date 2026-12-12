@@ -54,3 +54,29 @@ class PackageTests(unittest.TestCase):
         manifest.write_text(manifest.read_text().replace('3fcec157', 'badbad00'))
         with self.assertRaises(ValueError):
             ciq.prepare(self.root, 'v4.1.23')
+
+    def test_candidate_keeps_garmin_version_numeric(self):
+        self.assertEqual(ciq.prepare(self.root, 'v4.1.23-rc.2'), '4.1.23')
+        self.assertEqual(ciq.application(self.root).get('version'), '4.1.23')
+        self.assertEqual(ciq.prepare(self.root, ''), '4.1.23')
+
+    def test_invalid_candidate_tags(self):
+        for tag in ('v3.5.13-rc.0', 'v3.5.13-rc.01', 'v3.5.13-rc.1/a', 'v3.5.13-rc.1x'):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
+                ciq.prepare(self.root, tag)
+
+    def test_symbols_require_pc_and_source_locations(self):
+        f = self.root / 'debug.xml'
+        entries = [
+            '<entry filename="source/MyBugView.mc" pc="268435660" lineNum="172" symbol="onUpdate"/>',
+            '<entry filename="source/MyBugApp.mc" pc="268435700" lineNum="250" symbol="onBackgroundData"/>',
+            '<entry filename="source/MyBugBG.mc" pc="268435780" lineNum="31" symbol="onTemporalEvent"/>',
+        ]
+        xml = '<debugInfo><pcToLineNum>{}</pcToLineNum></debugInfo>'
+        for broken in ('', ''.join(entries[1:]), ''.join(entries).replace('lineNum="172"', 'lineNum="0"'),
+                       ''.join(entries).replace('pc="268435660"', 'pc="0"')):
+            f.write_text(xml.format(broken))
+            with self.assertRaises(ValueError):
+                ciq.verify_symbols(f)
+        f.write_text(xml.format(''.join(entries)))
+        ciq.verify_symbols(f)
