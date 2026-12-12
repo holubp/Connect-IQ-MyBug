@@ -17,6 +17,8 @@ function webAlertIcon(dc) {
  var yalT=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
 
  var alertCount=Ast.getValue("alertCount");
+ if(!(alertCount instanceof Lang.Number)||alertCount<=0){return;}
+ if(AlertNr>=alertCount){AlertNr=0;}
  
  if(ViewStateAlert!=StateOld){
   AlertNr=AlertNr+1;
@@ -30,15 +32,9 @@ function webAlertIcon(dc) {
  }
  var WebAlertStartUTC=Ast.getValue("WebAlertStart"+AlertNr);
  var WebAlertEndUTC=Ast.getValue("WebAlertEnd"+AlertNr);
- var now=new Time.Moment(Time.now().value());	
- var alertDuration;
- try {
-    alertDuration=Math.round(((WebAlertEndUTC.toLong()-now.value())/3600));
- }
- catch (ex) {
-    return;
- }
-
+ if(!weatherNumber(WebAlertStartUTC)||!weatherNumber(WebAlertEndUTC)){return;}
+ var now=Time.now();
+ var alertDuration=Math.round((WebAlertEndUTC.toLong()-now.value())/3600);
 
  //Farbe(Text/Icon) festlegen
  if (WebAlertEvent.find("Yellow")!=null||WebAlertEvent.find("yellow")!=null||WebAlertEvent.find("oderate")!=null||WebAlertEvent.find("Light")!=null||WebAlertEvent.find("light")!=null){

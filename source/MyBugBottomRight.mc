@@ -55,16 +55,16 @@ function draw_wind(dc){
   	if(Ast.getValue("tempUnits").equals("metric")){
   	 WebWindSpeed=(WebWindSpeed*3.6).toNumber();
   	 var arrBeau=[0,1,5,11,19,28,38,49,61,74,88,102,117,999];//kmh
-  	 for(var w=0;w<arrBeau.size();++w){
-  	  if(WebWindSpeed>=arrBeau[w]&&WebWindSpeed<=arrBeau[w+1]){
+     for(var w=0;w<arrBeau.size()-1;++w){
+      if(WebWindSpeed>=arrBeau[w]&&(w==arrBeau.size()-2||WebWindSpeed<=arrBeau[w+1])){
   	   dc.drawText(xWindZahl,yWindZahl,FT_MyBug,w,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
   	   break;
   	  }
   	 }
   	}else{
   	 var arrBeau=[0.0,1.2,4.6,8.1,12.7,18.4,25.3,32.2,39.1,47.2,55.2,64.4,73.6,999.0];//mph
-  	 for(var w=0;w<arrBeau.size();++w){
-  	  if(WebWindSpeed>=arrBeau[w]&&WebWindSpeed<arrBeau[w+1]){
+     for(var w=0;w<arrBeau.size()-1;++w){
+      if(WebWindSpeed>=arrBeau[w]&&(w==arrBeau.size()-2||WebWindSpeed<arrBeau[w+1])){
   	   dc.drawText(xWindZahl,yWindZahl,FT_MyBug,w,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
   	   break;
   	  }

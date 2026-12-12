@@ -19,3 +19,22 @@ function clockHands(logger) {
  MyBugView.Koord();
  return (X-r-20).abs() < 0.01 && (Y-r).abs() < 0.01;
 }
+
+(:test)
+function renderSleepCycle(logger) {
+ var face = Toybox.Application.getApp().getInitialView()[0];
+ var width = Toybox.System.getDeviceSettings().screenWidth;
+ var surface = new Toybox.Graphics.BufferedBitmap({
+  :width => width, :height => width,
+  :palette => [Toybox.Graphics.COLOR_BLACK, Toybox.Graphics.COLOR_WHITE]
+ });
+ var dc = surface.getDc();
+ face.onLayout(dc);
+ face.onUpdate(dc);
+ face.onEnterSleep();
+ face.onUpdate(dc);
+ if (!schnarch) { return false; }
+ face.onExitSleep();
+ face.onUpdate(dc);
+ return !schnarch && r*2 == width;
+}

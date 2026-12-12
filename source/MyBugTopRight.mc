@@ -33,7 +33,6 @@ function draw_bpm(dc,hr,Birth,Datum,restBPM){
 }
 
 function draw_Cal(dc,Kalo,Gender,Birth,Kg,Cm){
- Kg=Kg/1000;
  aP=[:X23,:Y23];
  var xCal=Ui.loadResource(Rez.Strings[aP[0]]).toNumber();  
  var yCal=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
@@ -45,7 +44,8 @@ function draw_Cal(dc,Kalo,Gender,Birth,Kg,Cm){
  var yCalTotal=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
  //Kalorien
  var actCal;
- if(Kg!=null&&Cm!=null&&Birth!=null&&Gender!=null){
+ if(Kalo!=null&&Kg!=null&&Cm!=null&&Birth!=null&&Gender!=null){
+  Kg=Kg/1000;
   var restCalories=0;
   if(Gender==0){ //Frau
    restCalories=(-197.6)-6.116*(Jahr.toNumber()-Birth.toNumber())+7.628*Cm+12.2*Kg;
@@ -58,7 +58,7 @@ function draw_Cal(dc,Kalo,Gender,Birth,Kg,Cm){
  }else{
   actCal="-";
  }
- dc.drawText(xCalTotal,yCalTotal,FT_MyBug,Kalo,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+ dc.drawText(xCalTotal,yCalTotal,FT_MyBug,Kalo==null ? "-" : Kalo,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  dc.drawText(xCalAktiv,yCalAktiv,FT_MyBug,actCal,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  if(Ast.getValue("langi").equals("de")){   
   dc.drawText(xCal,yCal,FT_MyBug,"Kal",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
@@ -86,7 +86,7 @@ function draw_bmi(dc,Kg,Cm){
  dc.drawPoint(xBMI+5,yBMI-3);
  dc.drawPoint(xBMI+8,yBMI-4);
  dc.setAntiAlias(false);
- if(Kg!=null&&Cm!=null){ //Nur wenn die nötigen Angaben vorhanden sind
+ if(Kg!=null&&Cm!=null&&Cm>0){ //Nur wenn die nötigen Angaben vorhanden sind
   Cm=Cm/100; //cm in Meter
   var bmi=Kg/1000/Cm/Cm;
   if(bmi < 16){dc.setColor(Gc.COLOR_PURPLE,Gc.COLOR_TRANSPARENT);}

@@ -7,28 +7,34 @@ using Toybox.Application.Storage as Ast;
 using Toybox.WatchUi as Ui;
 using Toybox.SensorHistory;
 
-function draw_weath_minut(dc,CLockTyp) {
- //Minutenlichle Vorhersage
- if(Ast.getValue("minutely")){
-  if(Ast.getValue("minutely")!=null){
+function draw_weath_minut(dc,ClockTyp) {
+ // Only suppress the other fields if a rain chart was actually drawn.
+ precMax=0.0;
+ var arrMinutely=Ast.getValue("minutely");
+ if(arrMinutely instanceof L.Array&&arrMinutely.size()>0&&arrMinutely.size()<=61){
+  var first=arrMinutely[0];
+  if(first instanceof L.Array&&first.size()==2&&weatherNumber(first[0])){
+   var precDiff=((T.now().value()-first[0])/60).toNumber();
+   if(precDiff<0){precDiff=0;}
+   if(precDiff>60){return;}
    aP=[:X54,:Y54];
    var xMin=Ui.loadResource(Rez.Strings[aP[0]]).toNumber();  
    var yMin=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
-   var arrMinutely=Ast.getValue("minutely");
-   var precMax=Ast.getValue("precMax"); //Maximaler Precefrirj
+   var maximum=Ast.getValue("precMax");
    var precMaxLine=0.00;
    var precF=0.00;
-   if (precMax!=null){
-    if(precMax>0.00&&weathTime==true){//Bei 0.00 und älter 1 Std. muss gar nix gezeichnet werden/Akku freut sich
+   if(weatherNumber(maximum)){
+    if(maximum>0.00&&weathTime==true){//Bei 0.00 und älter 1 Std. muss gar nix gezeichnet werden/Akku freut sich
+     precMax=maximum;
      precMaxLine=precMax.toNumber()+1; //Maximale Linie zeichnen/+1 verhindert auch Division durch 0
-     precF=20/precMaxLine; //Faktor auf 20 Pixel
+     precF=20.0/precMaxLine; //Faktor auf 20 Pixel
      dc.setColor(mainCol,Gc.COLOR_TRANSPARENT);
      if(ClockTyp==0){//Bei digitaler Anzeige alles horizontal zeichnen
       if(arrMinutely!=null){
        dc.setColor(mainCol,Gc.COLOR_TRANSPARENT);
        for(var arrTemp=0;arrTemp<arrMinutely.size();++arrTemp){
-        if(arrMinutely[arrTemp]!=null){
-         if(arrMinutely[arrTemp][1]!=null){dc.drawLine(xMin-1+arrTemp,yMin,xMin-1+arrTemp,yMin-(arrMinutely[arrTemp][1].toFloat()*precF));}
+        if(arrMinutely[arrTemp] instanceof L.Array&&arrMinutely[arrTemp].size()==2){
+         if(arrMinutely[arrTemp][1] instanceof L.String){dc.drawLine(xMin-1+arrTemp,yMin,xMin-1+arrTemp,yMin-(arrMinutely[arrTemp][1].toFloat()*precF));}
         }
        }
       }
@@ -49,18 +55,9 @@ function draw_weath_minut(dc,CLockTyp) {
       dc.drawLine(xMin-1+45,yMin-2,xMin-1+45,yMin+2); 
       dc.drawLine(xMin-1+60,yMin-2,xMin-1+60,yMin+2);  
       //Aktueller Zeitpunkt als vert. weisse Linie  
-      var now=new T.Moment(T.now().value());
-      var now1=now.value();
-      if(arrMinutely[0]!=null){
-       if(arrMinutely[0][0]!=null){
-        var precFirst=arrMinutely[0][0];
-        var precDiff=(now1-precFirst)/60;
-        if(precDiff>60){precDiff=60;}
-         dc.setPenWidth(2);
-         dc.drawLine(xMin-1+precDiff,yMin-21,xMin-1+precDiff,yMin+3); //Vertikale wo Jetzt ist
-         dc.setPenWidth(1);
-        }
-       }
+      dc.setPenWidth(2);
+      dc.drawLine(xMin-1+precDiff,yMin-21,xMin-1+precDiff,yMin+3);
+      dc.setPenWidth(1);
        //Max Linie zeichnen
        if(precMax!=null&&arrMinutely!=null){
         for(var del=0;del<60; del=del+6) { //gestrichelte Linie
@@ -76,17 +73,6 @@ function draw_weath_minut(dc,CLockTyp) {
         dc.drawText(xprecMax,yprecMax,FT_MyBug,precMaxLine,Gc.TEXT_JUSTIFY_LEFT|Gc.TEXT_JUSTIFY_VCENTER);
        }
      }else{//Bei analoger Anzeige alles radial zeichnen
-      //Zeitdifferenz zwischen jetzt und forecast ermitteln
-      var now=new T.Moment(T.now().value());
-      var now1=now.value();
-      var precDiff=0.0;
-      if(arrMinutely[0]!=null){
-       if(arrMinutely[0][0]!=null){
-        var precFirst=arrMinutely[0][0];
-        precDiff=(now1-precFirst)/60;
-       }
-      }
-      precDiff=precDiff.toNumber();
       //Niederschlag zeichnen
       if(arrMinutely!=null){
        dc.setPenWidth(2);
@@ -105,8 +91,8 @@ function draw_weath_minut(dc,CLockTyp) {
        dc.setPenWidth(3);
        dc.setColor(mainCol,Gc.COLOR_TRANSPARENT);
        for(var arrTemp=0+precDiff;arrTemp<arrMinutely.size();++arrTemp) {
-        if(arrMinutely[arrTemp]!=null){
-         if(arrMinutely[arrTemp][1]!=null){
+        if(arrMinutely[arrTemp] instanceof L.Array&&arrMinutely[arrTemp].size()==2){
+         if(arrMinutely[arrTemp][1] instanceof L.String){
           dis=r/10*0.3;
           Wi=(arrTemp*6)-(precDiff*6);
           MyBugView.Koord();
@@ -236,8 +222,11 @@ function histo(dc){
   dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
   var hCount=0;
   var getNext=true;
-  var hMax=Iterator.getMax().toNumber();
-  var hMin=Iterator.getMin().toNumber();
+  var hMax=Iterator.getMax();
+  var hMin=Iterator.getMin();
+  if(hMax==null||hMin==null){return;}
+  hMax=hMax.toNumber();
+  hMin=hMin.toNumber();
   if(ani==13){
    hMax=hMax/100;
    hMin=hMin/100;

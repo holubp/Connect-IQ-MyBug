@@ -51,34 +51,44 @@ class MyBugView extends Ui.WatchFace {
 
  function getLastPos() { 
   //Falls eine Höhe aus GPS der Uhr,dann diese hier auslesen. Ansonsten kann es leere Höhen geben
-  alti=A.getActivityInfo().altitude.toNumber();
-  if(alti!=null){Ast.setValue("alti",alti);}
+  var altitude=A.getActivityInfo().altitude;
+  if(altitude!=null){
+   alti=altitude.toNumber();
+   if(Ast.getValue("alti")!=alti){Ast.setValue("alti",alti);}
+  }
   var hf=W.getCurrentConditions();
-  if(hf!=null){
-   var GWLati=hf.observationLocationPosition.toDegrees()[0];
-   var GWLongi=hf.observationLocationPosition.toDegrees()[1];
+  if(hf!=null&&hf.observationLocationPosition!=null){
+   var degrees=hf.observationLocationPosition.toDegrees();
+   if(!(degrees instanceof L.Array)||degrees.size()!=2||
+      !weatherNumber(degrees[0])||!weatherNumber(degrees[1])){return;}
+   var GWLati=degrees[0];
+   var GWLongi=degrees[1];
+   if(GWLati==Ast.getValue("lastLat")&&GWLongi==Ast.getValue("lastLong")&&
+      Ast.getValue("lastLat1") instanceof L.String&&Ast.getValue("lastLong1") instanceof L.String&&
+      Ast.getValue("coordLang")!=null&&Ast.getValue("coordLang").equals(Ast.getValue("langi"))){return;}
    Ast.setValue("lastLong",GWLongi);
    Ast.setValue("lastLat",GWLati);
    //Darstellung in °'''
    var VorZ="N ";
-   if(Ast.getValue("lastLat")<0){VorZ="S ";}
-   var tempLat=Ast.getValue("lastLat").abs()+0.0000001;
+   if(GWLati<0){VorZ="S ";}
+   var tempLat=GWLati.abs()+0.0000001;
    var tempLatGrad=tempLat.format("%d");
    var tempLatMin=60*(tempLat-tempLatGrad.toDouble());
    var tempLatSek=60*(tempLatMin-tempLatMin.format("%d").toDouble());
    Ast.setValue("lastLat1",tempLatGrad+"°"+tempLatMin.format("%2d")+"'"+tempLatSek.format("%2d")+"'' "+VorZ);
-   if(Ast.getValue("langi").equals("de")){   
+   if("de".equals(Ast.getValue("langi"))){
     VorZ="O ";
    }else{
     VorZ="E ";
    }
-   if(Ast.getValue("lastLong")<0){VorZ="W ";}
-   var tempLong=Ast.getValue("lastLong").abs()+0.0000001;
+   if(GWLongi<0){VorZ="W ";}
+   var tempLong=GWLongi.abs()+0.0000001;
    var tempLongGrad=tempLong.format("%d");
    var tempLongMin=60*(tempLong-tempLongGrad.toDouble());
    var tempLongSek=60*(tempLongMin-tempLongMin.format("%d").toDouble());
    Ast.setValue("lastLong1",tempLongGrad+"°"+tempLongMin.format("%2d")+"'"+tempLongSek.format("%2d")+"'' "+VorZ);
-  } 
+   Ast.setValue("coordLang",Ast.getValue("langi"));
+  }
  }
     
  //Herzschlag
@@ -175,29 +185,8 @@ class MyBugView extends Ui.WatchFace {
 //Ast.clearValues();
  //Geräteeinstellungen und Aktivität ansprechen
  var DevStat=Sys.getDeviceSettings();
- var AktiMonInfo=AM.getInfo();
- var SysStat=Sys.getSystemStats();
- var ProfInfo=UP.getProfile();
- var AnzAlarm=DevStat.alarmCount;
- var BattStat=SysStat.battery.toNumber();
- var TelConn=DevStat.phoneConnected;
- var AnzNach=DevStat.notificationCount;
- var Schritte=AktiMonInfo.steps;
- var schritteGoal;
- var etaPlus=0;
- var etaMinus=0;
- var etaPlusGoal=0;
- var Kalo=AktiMonInfo.calories;
- var Dist=AktiMonInfo.distance;
- var Cm=ProfInfo.height.toFloat();
- var Kg=ProfInfo.weight.toFloat();
- var Birth=ProfInfo.birthYear;
- var Gender=ProfInfo.gender;
- var restBPM=ProfInfo.restingHeartRate;
  var ampm=DevStat.is24Hour;
  var dndSys=DevStat.doNotDisturb;
- var arrWTag=[:d1,:d2,:d3,:d4,:d5,:d6,:d7];
- var arrMonat=[:m1,:m2,:m3,:m4,:m5,:m6,:m7,:m8,:m9,:m10,:m11,:m12];
 
  // Wochentag und Zeit 
  var Zeit=T.now();
@@ -219,8 +208,8 @@ class MyBugView extends Ui.WatchFace {
 
 
  //ForeCast zurücksetzen um Mitternacht
- if(Stunde.toNumber()==0&&Minute.toNumber()==0&&Ast.getValue("ModelCheck")==true){
-  if(Ast.getValue("WebForeD0T")){
+ if(Datum.hour==0&&Datum.min==0&&Ast.getValue("ModelCheck")==true){
+  if(Ast.getValue("WebForeD0T")!=null){
    Ast.deleteValue("WebForeD0T");
   }
  }
@@ -239,27 +228,42 @@ class MyBugView extends Ui.WatchFace {
   }
   return;
  }else{  
+ var AktiMonInfo=AM.getInfo();
+ var SysStat=Sys.getSystemStats();
+ var ProfInfo=UP.getProfile();
+ var AnzAlarm=DevStat.alarmCount;
+ var BattStat=SysStat.battery.toNumber();
+ var TelConn=DevStat.phoneConnected;
+ var AnzNach=DevStat.notificationCount;
+ var Schritte=AktiMonInfo.steps;
+ var schritteGoal;
+ var etaPlus=0;
+ var etaMinus=0;
+ var etaPlusGoal=0;
+ var Kalo=AktiMonInfo.calories;
+ var Dist=AktiMonInfo.distance;
+ var Cm=ProfInfo.height;
+ var Kg=ProfInfo.weight;
+ if(Cm!=null){Cm=Cm.toFloat();}
+ if(Kg!=null){Kg=Kg.toFloat();}
+ var Birth=ProfInfo.birthYear;
+ var Gender=ProfInfo.gender;
+ var restBPM=ProfInfo.restingHeartRate;
+ var arrWTag=[:d1,:d2,:d3,:d4,:d5,:d6,:d7];
+ var arrMonat=[:m1,:m2,:m3,:m4,:m5,:m6,:m7,:m8,:m9,:m10,:m11,:m12];
+
  //FG- und BG-Farbe nach Sonnenuntergang tauschen 
+  var night=false;
   if(sw==true){
-   if(Ast.getValue("WebSunrise")&&Ast.getValue("WebSunset")){
-    var swSunriseMom=new T.Moment(Ast.getValue("WebSunrise"));
-    var swSunsetMom=new T.Moment(Ast.getValue("WebSunset"));  
-    var swNow=new T.Moment(T.now().value());
-    if (swNow.greaterThan(swSunsetMom)||swNow.lessThan(swSunriseMom)) { //Also Nacht
-     MyTimeFg=Ast.getValue("BgCol");
-     MyTimeBg=Ast.getValue("FgCol"); 
-     Ast.setValue("DayNight",false);
-    }else{
-     MyTimeFg=Ast.getValue("FgCol"); 
-     MyTimeBg=Ast.getValue("BgCol"); 
-     Ast.setValue("DayNight",true);
-    }
+   var sunrise=Ast.getValue("WebSunrise");
+   var sunset=Ast.getValue("WebSunset");
+   if(sunrise instanceof L.Number&&sunset instanceof L.Number){
+    night=Zeit.value()<sunrise||Zeit.value()>sunset;
    }
-  }else{
-   MyTimeFg=Ast.getValue("FgCol"); 
-   MyTimeBg=Ast.getValue("BgCol"); 
-   Ast.setValue("DayNight",true);
   }
+  MyTimeFg=Ast.getValue(night ? "BgCol" : "FgCol");
+  MyTimeBg=Ast.getValue(night ? "FgCol" : "BgCol");
+  if(Ast.getValue("DayNight")!=(!night)){Ast.setValue("DayNight",!night);}
 
   //Display leeren
   dc.setColor(MyTimeBg,MyTimeBg);
@@ -282,19 +286,21 @@ class MyBugView extends Ui.WatchFace {
   var Monat=Ui.loadResource(Rez.Strings[arrMonat[L.format("$1$",[Datum.month]).toNumber()-1]]);//Array=0 bis 11,Monate 1 - 12
 
   //Alle Stunde die Daily Abfrage setzen
-  if(Minute.toNumber()>0&&Minute.toNumber()<6&&Ast.getValue("ModelCheck")==true){
-   Ast.setValue("ForeDay",true);
+  if(Datum.min>0&&Datum.min<6&&ModelCheck==true&&appid1.length()>0&&
+     Ast.getValue("ForeDay")!=true&&oneCallAvailable()){
+   var forecastHour=(Zeit.value()/3600).toNumber();
+   if(Ast.getValue("forecastHour")!=forecastHour){
+    Ast.setValue("forecastHour",forecastHour);
+    Ast.setValue("ForeDay",true);
+   }
   }
   
   //OWM Minuten Vorhersage zeichnen
-  if(owmMin==true&&Ast.getValue("ModelCheck")==true&&weathTime==true){
+  if(owmMin==true&&ModelCheck==true&&weathTime==true&&appid1.length()>0){
    draw_weath_minut(dc,ClockTyp); 
    dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
-   if(Ast.getValue("precMax")){
-    if(Ast.getValue("precMax")!=null){
-     precMax=Ast.getValue("precMax"); //Maximaler Precefrirj
-    }
-   }
+  }else{
+   precMax=0.0;
   }
   if(ani>0){ 
    dc.setColor(mainCol,Gc.COLOR_TRANSPARENT);
@@ -306,12 +312,17 @@ class MyBugView extends Ui.WatchFace {
      aniDigi(dc);
     }else if(ani==2){ //Nur im Schnarchmodus
      if(schnarch==true){aniDigi(dc);}
-    }else if(ani==3){ //Koordinaten
-     dc.drawText(r,ForeOben,FT_MyBug,"Lat "+Ast.getValue("lastLat").format("%.5f")+"°",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-     dc.drawText(r,ForeUnten,FT_MyBug,"Long "+Ast.getValue("lastLong").format("%.5f")+"°",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-    }else if(ani==4){ //Koordinaten
-     dc.drawText(r,ForeOben,FT_MyBug,Ast.getValue("lastLat1"),Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-     dc.drawText(r,ForeUnten,FT_MyBug,Ast.getValue("lastLong1"),Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+    }else if(ani==3||ani==4){
+     var lat=Ast.getValue(ani==3 ? "lastLat" : "lastLat1");
+     var lon=Ast.getValue(ani==3 ? "lastLong" : "lastLong1");
+     if(lat!=null&&lon!=null){
+      if(ani==3){
+       lat="Lat "+lat.format("%.5f")+"°";
+       lon="Long "+lon.format("%.5f")+"°";
+      }
+      dc.drawText(r,ForeOben,FT_MyBug,lat,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+      dc.drawText(r,ForeUnten,FT_MyBug,lon,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+     }
     }else if(ani==5){ //Freier Text
      if(indiText.length()==0){
       if(Ast.getValue("langi").equals("de")){   
@@ -331,9 +342,19 @@ class MyBugView extends Ui.WatchFace {
       }
      } 
     }else if(ani==6&&Ast.getValue("ModelCheck")==true){ //Wetter Vorhersage wenn supported by model
-     if(Ast.getValue("WebForeD0T")){
-      dc.drawText(r,ForeOben,FT_MyBug,Ast.getValue("WebForeD0T").format("%d")+"° - "+Ast.getValue("WebForeD0T1").format("%d")+"° | "+Ast.getValue("WebForeD0pop").toFloat().format("%.1f"),Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-      var WebIcon=Ast.getValue("WebForeD"+futureStat+"I");
+     if(futureStat>future+1){futureStat=1;}
+     var key="WebForeD"+futureStat;
+     var todayLow=Ast.getValue("WebForeD0T");
+     var todayHigh=Ast.getValue("WebForeD0T1");
+     var todayPop=Ast.getValue("WebForeD0pop");
+     var lowTemp=Ast.getValue(key+"T");
+     var highTemp=Ast.getValue(key+"T1");
+     var pop=Ast.getValue(key+"pop");
+     var WebIcon=Ast.getValue(key+"I");
+     if(weatherNumber(todayLow)&&weatherNumber(todayHigh)&&weatherNumber(todayPop)&&
+        weatherNumber(lowTemp)&&weatherNumber(highTemp)&&weatherNumber(pop)&&
+        WebIcon instanceof L.String&&WebIcon.length()>=2){
+      dc.drawText(r,ForeOben,FT_MyBug,todayLow.format("%d")+"° - "+todayHigh.format("%d")+"° | "+todayPop.toFloat().format("%.1f"),Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
       WebIcon=WebIcon.substring(0,2);
       if(WebIcon.equals("01")){ 
        draw_icon_01(dc,r+(r*0.2),ForeUnten);
@@ -358,8 +379,8 @@ class MyBugView extends Ui.WatchFace {
       var WTagForeTemp=WTagTemp+futureStat;
       if(WTagForeTemp>6){WTagForeTemp=WTagForeTemp-7;}
       var WTagFore=Ui.loadResource(Rez.Strings[arrWTag[WTagForeTemp]]);//Array=0 bis 6,Tage 1 - 7
-      dc.drawText(r+(r*0.11),ForeUnten,FT_MyBug,WTagFore.substring(0,2)+": "+Ast.getValue("WebForeD"+futureStat+"T").format("%d")+"-"+Ast.getValue("WebForeD"+futureStat+"T1").format("%d")+"°",Gc.TEXT_JUSTIFY_RIGHT|Gc.TEXT_JUSTIFY_VCENTER);
-      dc.drawText(r+(r*0.2)+15,ForeUnten,FT_MyBug,(Ast.getValue("WebForeD"+futureStat+"pop").toFloat()).format("%.1f"),Gc.TEXT_JUSTIFY_LEFT|Gc.TEXT_JUSTIFY_VCENTER);
+      dc.drawText(r+(r*0.11),ForeUnten,FT_MyBug,WTagFore.substring(0,2)+": "+lowTemp.format("%d")+"-"+highTemp.format("%d")+"°",Gc.TEXT_JUSTIFY_RIGHT|Gc.TEXT_JUSTIFY_VCENTER);
+      dc.drawText(r+(r*0.2)+15,ForeUnten,FT_MyBug,pop.toFloat().format("%.1f"),Gc.TEXT_JUSTIFY_LEFT|Gc.TEXT_JUSTIFY_VCENTER);
       //Vorhersagetageanzeige wechseln
       if(futureStat==future+1){
        futureStat=1;
@@ -475,8 +496,7 @@ class MyBugView extends Ui.WatchFace {
    draw_mess(dc,AnzNach);
    draw_ala(dc,AnzAlarm);
   
-   Dist=Dist.toFloat()/10/10000;
-   Dist=Dist.format("%.1f");
+   if(Dist!=null){Dist=(Dist.toFloat()/100000).format("%.1f");}
    schritteGoal=AktiMonInfo.stepGoal;
    if(AktiMonInfo has :floorsClimbed){
     etaPlus=AktiMonInfo.floorsClimbed;
@@ -519,7 +539,7 @@ class MyBugView extends Ui.WatchFace {
    //Wetter von heute zeichnen
    draw_weath_today(dc,MT);
    
-   if(moveBar){
+   if(moveBar&&AktiMonInfo.moveBarLevel!=null){
     dc.setAntiAlias(true);
     dc.setColor(MyTimeBg,Gc.COLOR_TRANSPARENT);
     dc.setPenWidth(9);
@@ -578,7 +598,7 @@ class MyBugView extends Ui.WatchFace {
    }
    
    if(hr.equals("")&&schnarch==true&&RIP==true){//Wenn kein Herzschlag gemessen wird, dann einen Grabstein zeichnen
-    rip(dc,Birth,Datum);
+    rip(dc,Birth==null ? "-" : Birth,Datum);
    }
        
    //dnd als PSSTTT
@@ -596,10 +616,6 @@ class MyBugView extends Ui.WatchFace {
     Wi=Sekunde.toNumber()*6;
     Koord();
     dc.fillCircle(X,Y,3);
-   }
-   if(Ast.getValue("ModelCheck")==true){
-    dc.setColor(Gc.COLOR_RED,Gc.COLOR_WHITE);
-    dc.drawText(r,r,Gc.FONT_SYSTEM_TINY,"CHANGE TO V2!!",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
    }
   }
  }

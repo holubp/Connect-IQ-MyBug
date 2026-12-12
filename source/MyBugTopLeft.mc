@@ -18,7 +18,9 @@ function draw_dist(dc,Dist,schritteGoal) {
  var yDistZahl=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
  dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
  //Distanz
- if(mile==false){
+ if(Dist==null){
+  dc.drawText(xDistZahl,yDistZahl,FT_MyBug,"-",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+ }else if(mile==false){
   dc.drawText(xDistZahl,yDistZahl,FT_MyBug,Dist,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
   dc.drawText(xDistKM,yDistKM,FT_MyBug,"km",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  }else{
@@ -55,16 +57,16 @@ function draw_step(dc,Schritte,schritteGoal) {
  var stepY10=Ui.loadResource(Rez.Strings[aP[1]]).toNumber();
  //Schritte
  dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
- var strSchritte=Schritte.toString();
  //Bei Schritte>10'000 die vorderste Stelle abschneiden
- if (Schritte>9999) {
+ if (Schritte!=null&&Schritte>9999) {
+  var strSchritte=Schritte.toString();
   var SchritteText=strSchritte.substring(1,strSchritte.length()); //10tausender abschneiden
   var SchritteKm=strSchritte.substring(0,1)+"0K";
   dc.drawText(stepX10,stepY10,FT_MyBug,SchritteKm,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
   dc.drawText(stepXZahl,stepYZahl,FT_MyBug,SchritteText,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  } else {
   dc.drawText(stepX10,stepY10,FT_MyBug,"-",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-  dc.drawText(stepXZahl,stepYZahl,FT_MyBug,Schritte,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+  dc.drawText(stepXZahl,stepYZahl,FT_MyBug,Schritte==null ? "-" : Schritte,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  }
  //Schritte Fortschritt
  dc.setPenWidth(3);
@@ -78,7 +80,7 @@ function draw_step(dc,Schritte,schritteGoal) {
  Wi=310;
  MyBugView.Koord();
  dc.drawLine(anaX,anaY,X,Y);
- if (Schritte>0) {
+ if (Schritte!=null&&Schritte>0&&schritteGoal!=null&&schritteGoal>0) {
   if (Schritte>schritteGoal){Schritte=schritteGoal;}
   var proSchritte=Schritte.toFloat()/schritteGoal.toFloat()*100;
   dc.setColor(mainCol,Gc.COLOR_TRANSPARENT); 
@@ -118,8 +120,8 @@ function draw_Tr(dc,etaPlus,etaMinus,etaPlusGoal) {
  //Etagen plus
  dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
  if(AM.getInfo() has :floorsClimbed){
-  dc.drawText(xTrPlus,yTrPlus,FT_MyBug,etaPlus,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-  dc.drawText(xTrMinus,yTrMinus,FT_MyBug,etaMinus,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+  dc.drawText(xTrPlus,yTrPlus,FT_MyBug,etaPlus==null ? "-" : etaPlus,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+  dc.drawText(xTrMinus,yTrMinus,FT_MyBug,etaMinus==null ? "-" : etaMinus,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
  }else{
   dc.drawText(xTrPlus,yTrPlus,FT_MyBug,"-",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
   dc.drawText(xTrMinus,yTrMinus,FT_MyBug,"-",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
@@ -141,7 +143,7 @@ function draw_Tr(dc,etaPlus,etaMinus,etaPlusGoal) {
  Wi=310;
  MyBugView.Koord();
  dc.drawLine(anaX,anaY,X,Y);
- if(etaPlus>0){
+ if(etaPlus!=null&&etaPlus>0&&etaPlusGoal!=null&&etaPlusGoal>0){
   if(etaPlus>etaPlusGoal){etaPlus=etaPlusGoal;}
   var proTreppen=etaPlus.toFloat()/etaPlusGoal.toFloat()*100;
   dc.setColor(mainCol,Gc.COLOR_TRANSPARENT); 

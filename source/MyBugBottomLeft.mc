@@ -28,28 +28,16 @@ function draw_Hoe(dc){
  dc.setColor(MyTimeFg,Gc.COLOR_TRANSPARENT);
  dc.setAntiAlias(false);
  //Höhe Text
- var H; //Variable fürs Display
- var Hfrom;
- if(Ast.getValue("WebHfrom")){
-  Hfrom=Ast.getValue("WebHfrom");
- }else{
-  Hfrom="";
+ var height=Ast.getValue("WebH");
+ var sourceLabel="API";
+ if(Ast.getValue("WebHCode")!=200||!weatherNumber(height)){
+  height=Ast.getValue("alti");
+  sourceLabel="GPS";
  }
- if(Ast.getValue("alti")){
-  if(Ast.getValue("WebHCode")){
-   if(Ast.getValue("WebHCode")==200){
-    H=Ast.getValue("WebH").toNumber();
-    dc.drawText(xHoeZahl,yHoeZahl,FT_MyBug,H,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-    //Höhe Herkunft
-    dc.drawText(xHoeAmpel,yHoeAmpel,FT_MyBug,Hfrom,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-   }else{
-    H=Ast.getValue("alti").toNumber(); //Wenn es keinen Höhenkorrektur Key hat,dann die GPS Höhe
-    dc.drawText(xHoeZahl,yHoeZahl,FT_MyBug,H,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-    //Höhe Herkunft
-    dc.drawText(xHoeAmpel,yHoeAmpel,FT_MyBug,Hfrom,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
-   }
-  } 
- }   
+ if(weatherNumber(height)){
+  dc.drawText(xHoeZahl,yHoeZahl,FT_MyBug,height.toNumber(),Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+  dc.drawText(xHoeAmpel,yHoeAmpel,FT_MyBug,sourceLabel,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
+ }
 }
 
 function draw_sun(dc){

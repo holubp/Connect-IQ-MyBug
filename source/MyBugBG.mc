@@ -2,128 +2,159 @@ using Toybox.Background as Bg;
 using Toybox.Communications as Comm;
 using Toybox.System as Sys;
 using Toybox.Application.Storage as Ast;
-using Toybox.Time as T;
 using Toybox.Lang;
+using Toybox.Time;
+
+(:background)
+function weatherNumber(value){
+ return value instanceof Lang.Number || value instanceof Lang.Float ||
+        value instanceof Lang.Long || value instanceof Lang.Double;
+}
+
+(:background)
+function oneCallAvailable(){
+ var until=Ast.getValue("oneCallRetry");
+ return !(until instanceof Lang.Number)||Time.now().value()>=until;
+}
 
 (:background)
 class MyServiceDelegate extends Sys.ServiceDelegate {
  function initialize(){ServiceDelegate.initialize();}
 
- var res1=null,Code1=null,res2=null,Code2=null;
+ var res1=null,Code1=null;
  var lat=Ast.getValue("lastLat");
  var lon=Ast.getValue("lastLong");
- var appid1=Ast.getValue("appid1"); 
- var appid2=Ast.getValue("appid2"); 
- var dndOffline=Ast.getValue("dndOffline");  
- var dndSys=Sys.getDeviceSettings().doNotDisturb; 
+ var appid1=Ast.getValue("appid1");
+ var appid2=Ast.getValue("appid2");
+ var dndOffline=Ast.getValue("dndOffline");
+ var dndSys=Sys.getDeviceSettings().doNotDisturb;
  var owmCount=Ast.getValue("owmCount");
  var tempUnits=Ast.getValue("tempUnits");
  var langi=Ast.getValue("langi");
- var future=Ast.getValue("future"); 
-   
+ var future=Ast.getValue("future");
+ var dailyRequest=false;
+ var wantAlerts=false;
+ var wantMinutes=false;
+
  function onTemporalEvent() {
-  if(dndOffline==true&&dndSys==true){
+  if((dndOffline==true&&dndSys==true)||!Sys.getDeviceSettings().phoneConnected||
+     !weatherNumber(lat)||!weatherNumber(lon)){
+   Bg.exit(null);
+   return;
+  }
+  if(!(appid1 instanceof Lang.String)||appid1.length()==0){
+   if(appid2 instanceof Lang.String&&appid2.length()>0){
+    responseCallback1(0,null);
+   }else{
+    Bg.exit(null);
+   }
+   return;
+  }
+
+  var model=Ast.getValue("ModelCheck")==true;
+  var available=oneCallAvailable();
+  dailyRequest=available&&model&&Ast.getValue("ForeDay")==true;
+  wantMinutes=model&&Ast.getValue("owmMin")==true;
+  wantAlerts=Ast.getValue("owmAlert")==true;
+  var params={"lat"=>lat,"lon"=>lon,"appid"=>appid1,"units"=>tempUnits};
+  if(!available||(!dailyRequest&&(owmCount!=1||(!wantMinutes&&!wantAlerts)))){
+   params["lang"]=langi;
+   Comm.makeWebRequest("https://api.openweathermap.org/data/2.5/weather",params,{},method(:responseCallback1));
   }else{
-   if(Sys.getDeviceSettings().phoneConnected==true){ 
-    if(Ast.getValue("ModelCheck")==true&&Ast.getValue("ForeDay")==true){
-     var url1="https://api.openweathermap.org/data/2.5/onecall";
-     var param1={"lat"=>lat,"lon"=>lon,"exclude"=>"current,minutely,hourly,alerts","appid"=>appid1,"units"=>tempUnits};
-     var opt1={};
-     var met1=method(:responseCallback3);
-     Comm.makeWebRequest(url1,param1,opt1,met1);
-    }else{
-	 if(owmCount==0){     
-	  var url1="https://api.openweathermap.org/data/2.5/weather";
-	  var param1={"lat"=>lat,"lon"=>lon,"appid"=>appid1,"units"=>tempUnits,"lang"=>langi};
-	  var opt1={};
-	  var met1=method(:responseCallback1);
-	  Comm.makeWebRequest(url1,param1,opt1,met1);
-	 }else if(owmCount==1&&Ast.getValue("owmMin")==true&&Ast.getValue("ModelCheck")==true&&Ast.getValue("owmAlert")==true){
-	  var url1="https://api.openweathermap.org/data/2.5/onecall";
-	  var param1={"lat"=>lat,"lon"=>lon,"exclude"=>"current,daily,hourly","appid"=>appid1,"units"=>tempUnits}; //,alerts,minutely
-	  var opt1={};
-	  var met1=method(:responseCallback3);
-	  Comm.makeWebRequest(url1,param1,opt1,met1);
-	 }else if(owmCount==1&&Ast.getValue("owmMin")==true&&Ast.getValue("ModelCheck")==true){
-	  var url1="https://api.openweathermap.org/data/2.5/onecall";
-	  var param1={"lat"=>lat,"lon"=>lon,"exclude"=>"current,daily,hourly,alerts","appid"=>appid1,"units"=>tempUnits}; //,minutely
-	  var opt1={};
-	  var met1=method(:responseCallback3);
-	  Comm.makeWebRequest(url1,param1,opt1,met1);
-	 }else if(owmCount==1&&Ast.getValue("owmAlert")==true){
-	  var url1="https://api.openweathermap.org/data/2.5/onecall";
-	  var param1={"lat"=>lat,"lon"=>lon,"exclude"=>"current,daily,hourly,minutely","appid"=>appid1,"units"=>tempUnits}; //,alerts
-	  var opt1={};
-	  var met1=method(:responseCallback3);
-	  Comm.makeWebRequest(url1,param1,opt1,met1);
-	 }
-	}    
+   var exclude="current,daily,hourly";
+   if(dailyRequest){
+    exclude="current,minutely,hourly,alerts";
+   }else if(!wantMinutes){
+    exclude+=",minutely";
+   }else if(!wantAlerts){
+    exclude+=",alerts";
+   }
+   params["exclude"]=exclude;
+   Comm.makeWebRequest("https://api.openweathermap.org/data/2.5/onecall",params,{},method(:responseCallback3));
+  }
+ }
+
+ function responseCallback1(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
+  Code1=responseCode;
+  res1=data instanceof Lang.Dictionary ? data : null;
+  if(appid2 instanceof Lang.String&&appid2.length()>0){
+   var url="https://api.jawg.io/elevations?locations="+lat+","+lon+"&access-token="+appid2;
+   Comm.makeWebRequest(url,{},{},method(:responseCallback2));
+  }else{
+   responseCallback2(0,null);
+  }
+ }
+
+ function responseCallback2(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
+  finishRequest(responseCode,data);
+ }
+
+ function finishRequest(responseCode,data){
+  try{
+   Bg.exit([res1,Code1,data,responseCode]);
+  }catch(ex instanceof Bg.ExitDataSizeLimitException){
+   // Retain the request kind so even a failed transfer advances the queue.
+   if(dailyRequest){
+    Bg.exit([[null,null,null,[]],0,null,null]);
+   }else{
+    Bg.exit([null,0,null,null]);
    }
   }
  }
-    
- function responseCallback1(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
-  var url2="https://api.jawg.io/elevations?locations="+lat+","+lon+"&access-token="+appid2;
-  var param2={};
-  var opt2={};
-  var met2=method(:responseCallback2);
-  Comm.makeWebRequest(url2,param2,opt2,met2);
-  res1=data;
-  data=null;
-  Code1=responseCode;
- }
- 
- function responseCallback2(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
-  Code2=responseCode;
-  res2=data;
-  data=null;
-  Background.exit([res1,Code1,res2,Code2]);
- }
- 
+
  function responseCallback3(responseCode as Lang.Number, data as Lang.Dictionary or Lang.String or Toybox.PersistedContent.Iterator or Null) as Void {
-  if(!(data instanceof Lang.Dictionary)){Bg.exit([null,0,null,null]);return;}
- //Kein call2,bewusst nicht
-  Code1=responseCode;
-  //Minutenvorhersage
-  var arrMinutely=new[61];
-  var precMax=0.0;
-  if(data.get("minutely")!=null){
-   var minutely=data.get("minutely") as Lang.Array;
-   for(var i=0;i<minutely.size();++i){
-    var minut=minutely[i];
-    if(minut!=null){
-     var time=minut["dt"];
-     var prec=minut["precipitation"].toFloat();
-     minutely[i]=null;
-     arrMinutely[i]=[time,prec.format("%.2f")];
-     if(prec>=precMax){precMax=prec;}
+  // A non-null fourth slot identifies a daily request, even on failure.
+  // Never infer its type from flags that can change while the request runs.
+  var days=dailyRequest ? [] : null;
+  var minutes=null;
+  var maximum=0.0;
+  var alerts=null;
+  if(responseCode==200&&data instanceof Lang.Dictionary){
+   if(dailyRequest){
+    var daily=data["daily"];
+    if(daily instanceof Lang.Array&&future instanceof Lang.Number&&future>=0&&future<=4){
+     for(var i=0;i<daily.size()&&i<future+2;++i){
+      var day=daily[i];
+      if(!(day instanceof Lang.Dictionary)||!(day["temp"] instanceof Lang.Dictionary)||
+         !(day["weather"] instanceof Lang.Array)||day["weather"].size()==0||
+         !(day["weather"][0] instanceof Lang.Dictionary)){break;}
+      days.add([day["pop"],day["temp"]["min"],day["temp"]["max"],day["weather"][0]["icon"]]);
+     }
+    }
+   }else{
+    var samples=data["minutely"];
+    if(wantMinutes&&samples instanceof Lang.Array){
+     minutes=new[61];
+     for(var i=0;i<samples.size()&&i<61;++i){
+      var sample=samples[i];
+      if(sample instanceof Lang.Dictionary&&weatherNumber(sample["dt"])&&weatherNumber(sample["precipitation"])){
+       var rain=sample["precipitation"].toFloat();
+       minutes[i]=[sample["dt"],rain.format("%.2f")];
+       if(rain>maximum){maximum=rain;}
+      }
+      samples[i]=null;
+     }
+     if(minutes[0]==null){minutes=null;}
+    }
+    if(wantAlerts){
+     alerts=data["alerts"];
+     if(alerts==null){alerts=[];}
+     if(alerts instanceof Lang.Array){
+      // Drop long descriptions and tags before transferring data to the watch face.
+      for(var i=0;i<alerts.size();++i){
+       var alert=alerts[i];
+       if(alert instanceof Lang.Dictionary){
+        alerts[i]=[alert["event"],alert["start"],alert["end"]];
+       }else{
+        alerts[i]=null;
+       }
+      }
+     }
     }
    }
   }
-  //OWM Meteo Alarme
-  var alerts=[];
-  if (data.get("alerts")!=null){alerts=data.get("alerts");}
-  
-  //Tägliche Vorhersage
-  var arrDaily=new[future+2];
-  if(data.get("daily")!=null){	
-//System.println(data.get("daily"));
-   var arrOWMday=data.get("daily");
-   var daily=arrOWMday; 
-   for(var i=0;i<=future+1;++i){
-	var day=daily[i];
-	if(day!=null){
-	 var minTemp=day["temp"]["min"];
-	 var maxTemp=day["temp"]["max"];
-	 var foreIcon=day["weather"][0]["icon"];
-	 var popRain=day["pop"];
-	 daily[i]=null;
-	 arrDaily[i]=[popRain,minTemp,maxTemp,foreIcon];
-	}
-   }
-  }
-  res1=[arrMinutely,precMax,alerts,arrDaily]; 
-  data=null;
-  Bg.exit([res1,Code1,res2,Code2]); //res2 ist bewusst null,gibt keinen Fehler,aber jawg.io wird nicht too much belastet
+  Code1=responseCode;
+  res1=[minutes,maximum,alerts,days];
+  finishRequest(null,null);
  }
 }

@@ -1,4 +1,5 @@
 using Toybox.Graphics as Gc;
+using Toybox.Lang as L;
 using Toybox.Application.Storage as Ast;
 using Toybox.Time as T;
 using Toybox.Time.Gregorian;
@@ -61,6 +62,13 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
     var WebOrt=Ast.getValue("WebOrt");
     var textToday=Ast.getValue("WebWeatText");
     var feelsToday=Ast.getValue("WebTempFeel");
+    var WebIcon=Ast.getValue("WebIcon");
+    if(!(WebOrt instanceof L.String)||!(textToday instanceof L.String)||
+       !(WebIcon instanceof L.String)||WebIcon.length()<2||!weatherNumber(WebTemp)||
+       !weatherNumber(feelsToday)||!weatherNumber(Ast.getValue("WebWeatherTR"))){
+     weathTime=false;
+     return;
+    }
     var ortLen=WebOrt.length();//Anz Zeichen des WebOrtes auslesen
     var textLen=textToday.length();//Anz Zeichen des Wetter Text auslesen
     var OrtLenMax=14; 
@@ -70,6 +78,7 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
      var sekWake=8;// 8=Anz. Sekunden des WakeUp
      var LenDiff=WebOrt.length()-OrtLenMax; //Differenz Anz. Zeichen zwischen ist und Max
      var LenDiffFaktor=(LenDiff/sekWake).toNumber()+1; 
+     if(LenDiffFaktor*ortCount>LenDiff){ortCount=0;}
      var WebOrtText=WebOrt.substring(LenDiffFaktor*ortCount,OrtLenMax+(LenDiffFaktor*ortCount));
      dc.drawText(xLoc,yLoc,FT_MyBug,WebOrtText,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
      ortCount=ortCount+1;
@@ -87,6 +96,7 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
       var sekWake=8;// 8=Anz. Sekunden des WakeUp
       var LenDiff=textToday.length()-textLenMax; //Differenz Anz. Zeichen zwischen ist und Max
       var LenDiffFaktor=(LenDiff/sekWake).toNumber()+1; 
+      if(LenDiffFaktor*textCount>LenDiff){textCount=0;}
       var textTodayText=textToday.substring(LenDiffFaktor*textCount,textLenMax+(LenDiffFaktor*textCount));
       dc.drawText(xText,yText,FT_MyBug,textTodayText,Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
       textCount=textCount+1;
@@ -107,7 +117,6 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
       dc.drawText(xFeels,yFeels,FT_MyBug,"feels: "+M.round(feelsToday).toNumber()+"°",Gc.TEXT_JUSTIFY_CENTER|Gc.TEXT_JUSTIFY_VCENTER);
      }
      //Icon
-     var WebIcon=Ast.getValue("WebIcon");
      WebIcon=WebIcon.substring(0,2);
      if(WebIcon.equals("01")){ 
       draw_icon_01(dc,xI,yI);
@@ -146,8 +155,10 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
     //Zeitdifferenz zu den geglückten Abfragen für die Ampel
     var WebWeatherTR=Ast.getValue("WebWeatherTR"); //Letzte erfolgreiche Antwort
     var alertCount=Ast.getValue("alertCount");
-    if(alertCount==null){alertCount=0;}
+    if(!(alertCount instanceof L.Number)){alertCount=0;}
+    if(!weatherNumber(WebWeatherTR)){return;}
     var diffWeather=T.now().value()-WebWeatherTR;
+    if(diffWeather<0){diffWeather=0;}
     if(diffWeather<=3600){//Sonst Grün
      dc.setColor(Gc.COLOR_GREEN,Gc.COLOR_TRANSPARENT);
      if(alertCount>0){
@@ -155,7 +166,7 @@ if(appid1.equals("")){ //Hier gehts nur rein,wenn ein openweathermap vorhanden i
      }else{
       dc.fillCircle(xAmp-(r*0.1)+(2*r*0.1)/60*diffWeather/60,yAmp,4);
      }
-     if(owmMin==true){weathTime=true;}
+     if(owmMin==true&&appid1.length()>0){weathTime=true;}
     }else if(diffWeather>7200){//Grösser 2 Std Rot
      dc.setColor(Gc.COLOR_RED,Gc.COLOR_TRANSPARENT);
      if(diffWeather>10800){diffWeather=10800;}
